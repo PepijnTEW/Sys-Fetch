@@ -3,15 +3,36 @@ package main
 import (
 	"fmt"
 	"os"
+	"strings"
 )
 
 // Get the Users Hostname and return it
 func getHostname() (string, error) {
-	hostname, err := os.Hostname()
+	Name, err := os.Hostname()
 	if err != nil {
 		return "", fmt.Errorf("Failed to get hostname %w", err)
 	}
-	return hostname, nil
+	return Name, nil
+}
+
+func getOs() (string, error) {
+	// Get the file that stores OS name
+	data, err := os.ReadFile("/etc/os-release")
+
+	if err != nil {
+		return "", fmt.Errorf("Failed to get OS %w", err)
+	}
+
+	// Split the lines from the file
+	lines := strings.SplitSeq(string(data), "\n")
+
+	// Search for PRETTY_NAME=
+	for line := range lines {
+		if name, ok := strings.CutPrefix(line, "PRETTY_NAME="); ok {
+			return strings.Trim(name, `"`), nil
+		}
+	}
+	return "", fmt.Errorf("PRETTY_NAME not found in /etc/os-release")
 }
 
 func main() {
@@ -20,4 +41,12 @@ func main() {
 	if err != nil {
 		hostname = "unknown"
 	}
+
+	operatingSystem, err := getOs()
+	if err != nil {
+		operatingSystem = "unknown"
+	}
+
+	fmt.Println("Os: ", operatingSystem)
+	fmt.Println("Hostname: ", hostname)
 }
