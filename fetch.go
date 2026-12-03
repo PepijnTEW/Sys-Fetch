@@ -18,7 +18,6 @@ func getHostname() (string, error) {
 func getOs() (string, error) {
 	// Get the file that stores OS name
 	data, err := os.ReadFile("/etc/os-release")
-
 	if err != nil {
 		return "", fmt.Errorf("Failed to get OS %w", err)
 	}
@@ -37,14 +36,14 @@ func getOs() (string, error) {
 
 func main() {
 	// Save host information
-	hostname, err := getHostname()
-	if err != nil {
-		hostname = "unknown"
-	}
-
 	operatingSystem, err := getOs()
 	if err != nil {
 		operatingSystem = "unknown"
+	}
+	
+	hostname, err := getHostname()
+	if err != nil {
+		hostname = "unknown"
 	}
 
 	fmt.Println("Os: ", operatingSystem)
